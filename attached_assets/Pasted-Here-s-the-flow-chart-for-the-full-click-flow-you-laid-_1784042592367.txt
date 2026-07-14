@@ -1,0 +1,152 @@
+Here's the flow chart for the full click-flow you laid out:
+┌─────────────────────────────────────────────────────────────┐
+│                    PHASE 1: AUTHENTICATION                   │
+└─────────────────────────────────────────────────────────────┘
+[Landing Page]
+      │
+      ▼
+Click "Get Started for Free"
+      │
+      ▼
+[Auth Screen] ──► Sign up w/ Google ──┐
+      │                                │
+      ▼                                │
+Email/Password → "Create Account"      │
+      │                                │
+      ▼                                │
+[Email Verification]                   │
+Enter 6-digit OTP → "Verify"           │
+      │                                │
+      └────────────┬───────────────────┘
+                    ▼
+┌─────────────────────────────────────────────────────────────┐
+│              PHASE 2: FORK & ADAPTIVE ONBOARDING              │
+└─────────────────────────────────────────────────────────────┘
+[Role Selection Screen]
+      │
+      ├──► Click "I am in School / K-12"      ──┐
+      └──► Click "I am in College/University"  ──┤
+                    │                             │
+                    ▼                             │
+        (sets db toggle: school_mode)             │
+                    │                             │
+                    ▼                             │
+        [Profile Basics]                          │
+        Name, Institution, Timezone → "Next"       │
+                    │                             │
+                    ▼                             │
+┌─────────────────────────────────────────────────────────────┐
+│              PHASE 3: STRUCTURAL SCHEDULE SETUP                │
+└─────────────────────────────────────────────────────────────┘
+                    │
+        ┌───────────┴───────────┐
+        ▼                       ▼
+   PATH A: SCHOOL           PATH B: COLLEGE
+        │                       │
+        ▼                       ▼
+[Timetable Config]        [Calendar Integration]
+Fixed Grid or             Sync Google/Outlook
+Rotating A/B Week          OR "Skip to Manual"
+        │                       │
+        ▼                       ▼
+[Period Definitions]      [Course Creator]
+Add periods w/ times      "Add Course" → Title,
+one at a time              Professor, Credits
+        │                       │
+        ▼                       ▼
+[Subject Mapping]         [Syllabus AI Ingestion]
+Click cell → type          Drag/drop PDF →
+subject → color →          5s loading spinner →
+copy across week            split-screen (PDF | 
+        │                   extracted dates)
+        ▼                       │
+[Curriculum Lock]                ▼
+"Save & Finalize            Click "Confirm & Inject
+ Timetable"                  into Calendar"
+        │                       │
+        └───────────┬───────────┘
+                    ▼
+┌─────────────────────────────────────────────────────────────┐
+│              PHASE 4: CORE DASHBOARD LOOP                     │
+└─────────────────────────────────────────────────────────────┘
+[Wizard closes] → [Main Dashboard loads]
+        │
+        ├── Left Sidebar: Dashboard/Calendar/Tasks/Analytics/Settings/Logout
+        ├── Center: Today's schedule blocks
+        └── Right Sidebar: "To-Do Next" engine
+                    │
+                    ▼
+┌─────────────────────────────────────────────────────────────┐
+│         PHASE 5: TASK MANAGEMENT & AI TIME-BLOCKING            │
+└─────────────────────────────────────────────────────────────┘
+Click "+" / "New Task"
+        │
+        ▼
+[Task Metadata Input]
+Title, Course, Due Date
+        │
+        ▼
+Toggle "AI Auto-Schedule Study Sessions"
+        │
+        ▼
+Backend scans free blocks → generates
+pale study-session blocks ("Part 1 of 4"...)
+        │
+        ▼
+Click "Accept Schedule"
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│              PHASE 6: EXECUTION VIA FOCUS MODE                 │
+└─────────────────────────────────────────────────────────────┘
+Notification fires at block start
+        │
+        ▼
+Click notification / active block
+        │
+        ▼
+[Focus Screen] — dashboard fades →
+25-min Pomodoro timer appears
+        │
+        ▼
+Browser prompt: "Enable Distraction Blocker?"
+        │
+        ▼
+Click "Allow" → sites blocked
+        │
+        ▼
+Timer hits 00:00 → chime plays
+        │
+        ▼
+Click "Mark Milestone Complete"
+        │
+        ▼
+Return to Dashboard → green checkmark on block
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│           PHASE 7: PROFILE EDITING & SECURE LOGOUT              │
+└─────────────────────────────────────────────────────────────┘
+Click "Settings" (sidebar)
+        │
+        ▼
+Adjust notifications / theme / parent email
+        │
+        ▼
+Click "Save Changes"
+        │
+        ▼
+Click "Logout" icon (bottom of sidebar)
+        │
+        ▼
+[Confirm Dialog] "Are you sure you want to log out?"
+        │
+        ▼
+Click "Yes, Log Out"
+        │
+        ▼
+Auth token cleared from local storage
+        │
+        ▼
+Redirect → Public Homepage
+Want this as a visual diagram (Mermaid artifact you can render/export), or should we move on to the database schema / wireframe specs next?

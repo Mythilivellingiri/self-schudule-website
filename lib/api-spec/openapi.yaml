@@ -1,22 +1,47 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: StudyFlow Student Scheduler API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: onboarding
+    description: Onboarding flow
+  - name: profile
+    description: User profile
+  - name: courses
+    description: College courses
+  - name: timetable
+    description: School timetable (K-12)
+  - name: periods
+    description: School periods
+  - name: subjects
+    description: School subjects
+  - name: tasks
+    description: Task management
+  - name: sessions
+    description: Study sessions
+  - name: focus
+    description: Focus/Pomodoro mode
+  - name: calendar
+    description: Calendar events
+  - name: analytics
+    description: Analytics and insights
+  - name: settings
+    description: User settings
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +49,1456 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ──────────────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Account created, OTP sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+        "409":
+          description: Email already registered
+
+  /auth/verify-otp:
+    post:
+      operationId: verifyOtp
+      tags: [auth]
+      summary: Verify email with 6-digit OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyOtpInput"
+      responses:
+        "200":
+          description: Verified and logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid or expired OTP
+
+  /auth/resend-otp:
+    post:
+      operationId: resendOtp
+      tags: [auth]
+      summary: Resend email OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResendOtpInput"
+      responses:
+        "200":
+          description: OTP resent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  # ─── ONBOARDING ────────────────────────────────────────────────────────────
+  /onboarding/role:
+    post:
+      operationId: setRole
+      tags: [onboarding]
+      summary: Set user role (school or college)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleInput"
+      responses:
+        "200":
+          description: Role set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+
+  /onboarding/profile:
+    post:
+      operationId: setOnboardingProfile
+      tags: [onboarding]
+      summary: Set profile basics during onboarding
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardingProfileInput"
+      responses:
+        "200":
+          description: Profile basics set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+
+  /onboarding/complete:
+    post:
+      operationId: completeOnboarding
+      tags: [onboarding]
+      summary: Mark onboarding as complete
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Onboarding complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+
+  # ─── PROFILE ───────────────────────────────────────────────────────────────
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    put:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update user profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  # ─── COURSES (College) ─────────────────────────────────────────────────────
+  /courses:
+    get:
+      operationId: getCourses
+      tags: [courses]
+      summary: List all courses
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a new course
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "201":
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/{courseId}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get a course by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    put:
+      operationId: updateCourse
+      tags: [courses]
+      summary: Update a course
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseUpdate"
+      responses:
+        "200":
+          description: Updated course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    delete:
+      operationId: deleteCourse
+      tags: [courses]
+      summary: Delete a course
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── TIMETABLE (School / K-12) ─────────────────────────────────────────────
+  /timetable:
+    get:
+      operationId: getTimetable
+      tags: [timetable]
+      summary: Get school timetable configuration
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Timetable config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Timetable"
+    put:
+      operationId: updateTimetable
+      tags: [timetable]
+      summary: Update timetable configuration
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimetableUpdate"
+      responses:
+        "200":
+          description: Updated timetable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Timetable"
+
+  # ─── PERIODS ───────────────────────────────────────────────────────────────
+  /periods:
+    get:
+      operationId: getPeriods
+      tags: [periods]
+      summary: List all periods
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of periods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Period"
+    post:
+      operationId: createPeriod
+      tags: [periods]
+      summary: Create a period
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PeriodInput"
+      responses:
+        "201":
+          description: Period created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Period"
+
+  /periods/{periodId}:
+    put:
+      operationId: updatePeriod
+      tags: [periods]
+      summary: Update a period
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: periodId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PeriodUpdate"
+      responses:
+        "200":
+          description: Updated period
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Period"
+    delete:
+      operationId: deletePeriod
+      tags: [periods]
+      summary: Delete a period
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: periodId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── TASKS ─────────────────────────────────────────────────────────────────
+  /tasks:
+    get:
+      operationId: getTasks
+      tags: [tasks]
+      summary: List all tasks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, in_progress, completed]
+        - name: course_id
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{taskId}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get a task by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    put:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /tasks/{taskId}/auto-schedule:
+    post:
+      operationId: autoScheduleTask
+      tags: [tasks]
+      summary: AI auto-schedule study sessions for a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Generated study sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudySession"
+
+  # ─── STUDY SESSIONS ────────────────────────────────────────────────────────
+  /sessions:
+    get:
+      operationId: getSessions
+      tags: [sessions]
+      summary: List study sessions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: task_id
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, confirmed, completed, skipped]
+        - name: date
+          in: query
+          schema:
+            type: ["string", "null"]
+            format: date
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudySession"
+
+  /sessions/{sessionId}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a study session
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Study session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudySession"
+    put:
+      operationId: updateSession
+      tags: [sessions]
+      summary: Update session status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudySessionUpdate"
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudySession"
+
+  /sessions/{sessionId}/complete:
+    post:
+      operationId: completeSession
+      tags: [sessions]
+      summary: Mark a study session as complete
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudySession"
+
+  # ─── FOCUS ─────────────────────────────────────────────────────────────────
+  /focus/start:
+    post:
+      operationId: startFocus
+      tags: [focus]
+      summary: Start a focus (Pomodoro) session
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FocusStartInput"
+      responses:
+        "201":
+          description: Focus session started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusSession"
+
+  /focus/{focusId}/complete:
+    post:
+      operationId: completeFocus
+      tags: [focus]
+      summary: Complete a focus session
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: focusId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Focus session completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusSession"
+
+  # ─── CALENDAR ──────────────────────────────────────────────────────────────
+  /calendar/events:
+    get:
+      operationId: getCalendarEvents
+      tags: [calendar]
+      summary: Get calendar events in a date range
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: start_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Calendar events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalendarEvent"
+    post:
+      operationId: createCalendarEvent
+      tags: [calendar]
+      summary: Create a calendar event
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalendarEventInput"
+      responses:
+        "201":
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarEvent"
+
+  /calendar/events/{eventId}:
+    delete:
+      operationId: deleteCalendarEvent
+      tags: [calendar]
+      summary: Delete a calendar event
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── ANALYTICS ─────────────────────────────────────────────────────────────
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      summary: Get dashboard analytics summary
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Analytics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+
+  /analytics/weekly:
+    get:
+      operationId: getWeeklyAnalytics
+      tags: [analytics]
+      summary: Get weekly study hours breakdown
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Weekly analytics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyDay"
+
+  # ─── SETTINGS ──────────────────────────────────────────────────────────────
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get user settings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update user settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+# ─── COMPONENTS ──────────────────────────────────────────────────────────────
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    # ── Auth ──────────────────────────────────────────────────────────────
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+          minLength: 8
+        name:
+          type: string
+          minLength: 1
+
+    VerifyOtpInput:
+      type: object
+      required: [email, otp]
+      properties:
+        email:
+          type: string
+        otp:
+          type: string
+          minLength: 6
+          maxLength: 6
+
+    ResendOtpInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthMessage:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, email, name, role, is_verified, onboarding_complete]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: ["string", "null"]
+          enum: [school, college, null]
+        is_verified:
+          type: boolean
+        onboarding_complete:
+          type: boolean
+        institution:
+          type: ["string", "null"]
+        timezone:
+          type: string
+        avatar_url:
+          type: ["string", "null"]
+        created_at:
+          type: string
+          format: date-time
+
+    # ── Onboarding ────────────────────────────────────────────────────────
+    RoleInput:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [school, college]
+
+    OnboardingProfileInput:
+      type: object
+      required: [name, institution, timezone]
+      properties:
+        name:
+          type: string
+        institution:
+          type: string
+        timezone:
+          type: string
+
+    # ── Profile ───────────────────────────────────────────────────────────
+    Profile:
+      type: object
+      required: [id, email, name, role]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: ["string", "null"]
+        institution:
+          type: ["string", "null"]
+        timezone:
+          type: string
+        avatar_url:
+          type: ["string", "null"]
+        parent_email:
+          type: ["string", "null"]
+
+    ProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        institution:
+          type: string
+        timezone:
+          type: string
+        parent_email:
+          type: ["string", "null"]
+        avatar_url:
+          type: ["string", "null"]
+
+    # ── Courses ───────────────────────────────────────────────────────────
+    Course:
+      type: object
+      required: [id, user_id, title, color, created_at]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+        professor:
+          type: ["string", "null"]
+        credits:
+          type: ["integer", "null"]
+        color:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    CourseInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        professor:
+          type: string
+        credits:
+          type: integer
+        color:
+          type: string
+
+    CourseUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        professor:
+          type: ["string", "null"]
+        credits:
+          type: ["integer", "null"]
+        color:
+          type: string
+
+    # ── Timetable ─────────────────────────────────────────────────────────
+    Timetable:
+      type: object
+      required: [id, user_id, week_type, is_finalized]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        week_type:
+          type: string
+          enum: [fixed, rotating_ab]
+        is_finalized:
+          type: boolean
+        school_days:
+          type: array
+          items:
+            type: string
+
+    TimetableUpdate:
+      type: object
+      properties:
+        week_type:
+          type: string
+          enum: [fixed, rotating_ab]
+        school_days:
+          type: array
+          items:
+            type: string
+        is_finalized:
+          type: boolean
+
+    # ── Periods ───────────────────────────────────────────────────────────
+    Period:
+      type: object
+      required: [id, user_id, name, start_time, end_time, day_of_week]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        name:
+          type: string
+        subject:
+          type: ["string", "null"]
+        color:
+          type: ["string", "null"]
+        start_time:
+          type: string
+          description: "HH:MM format"
+        end_time:
+          type: string
+          description: "HH:MM format"
+        day_of_week:
+          type: string
+          enum: [monday, tuesday, wednesday, thursday, friday, saturday]
+        week_label:
+          type: ["string", "null"]
+          description: "A or B for rotating weeks, null for fixed"
+
+    PeriodInput:
+      type: object
+      required: [name, start_time, end_time, day_of_week]
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        color:
+          type: string
+        start_time:
+          type: string
+        end_time:
+          type: string
+        day_of_week:
+          type: string
+          enum: [monday, tuesday, wednesday, thursday, friday, saturday]
+        week_label:
+          type: ["string", "null"]
+
+    PeriodUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: ["string", "null"]
+        color:
+          type: ["string", "null"]
+        start_time:
+          type: string
+        end_time:
+          type: string
+        day_of_week:
+          type: string
+        week_label:
+          type: ["string", "null"]
+
+    # ── Tasks ─────────────────────────────────────────────────────────────
+    Task:
+      type: object
+      required: [id, user_id, title, status, priority, created_at]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        course_id:
+          type: ["integer", "null"]
+        course_title:
+          type: ["string", "null"]
+        course_color:
+          type: ["string", "null"]
+        due_date:
+          type: ["string", "null"]
+          format: date
+        estimated_hours:
+          type: ["number", "null"]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        status:
+          type: string
+          enum: [pending, in_progress, completed]
+        ai_scheduled:
+          type: boolean
+        sessions_count:
+          type: integer
+        sessions_completed:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    TaskInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        course_id:
+          type: ["integer", "null"]
+        due_date:
+          type: ["string", "null"]
+          format: date
+        estimated_hours:
+          type: ["number", "null"]
+        priority:
+          type: string
+          enum: [low, medium, high]
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        course_id:
+          type: ["integer", "null"]
+        due_date:
+          type: ["string", "null"]
+          format: date
+        estimated_hours:
+          type: ["number", "null"]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        status:
+          type: string
+          enum: [pending, in_progress, completed]
+
+    # ── Study Sessions ────────────────────────────────────────────────────
+    StudySession:
+      type: object
+      required: [id, task_id, user_id, start_time, end_time, status, part_number, total_parts]
+      properties:
+        id:
+          type: integer
+        task_id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+        status:
+          type: string
+          enum: [pending, confirmed, completed, skipped]
+        part_number:
+          type: integer
+        total_parts:
+          type: integer
+        task_title:
+          type: ["string", "null"]
+        course_color:
+          type: ["string", "null"]
+
+    StudySessionUpdate:
       type: object
       properties:
         status:
           type: string
-      required:
-        - status
+          enum: [pending, confirmed, completed, skipped]
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
 
+    # ── Focus ─────────────────────────────────────────────────────────────
+    FocusStartInput:
+      type: object
+      required: [study_session_id]
+      properties:
+        study_session_id:
+          type: integer
+        duration_minutes:
+          type: integer
+          default: 25
+
+    FocusSession:
+      type: object
+      required: [id, user_id, study_session_id, started_at, duration_minutes, status]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        study_session_id:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: ["string", "null"]
+          format: date-time
+        duration_minutes:
+          type: integer
+        pomodoros_completed:
+          type: integer
+        status:
+          type: string
+          enum: [active, completed, cancelled]
+
+    # ── Calendar ──────────────────────────────────────────────────────────
+    CalendarEvent:
+      type: object
+      required: [id, user_id, title, start_time, end_time, event_type]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        event_type:
+          type: string
+          enum: [class, study, task, personal, focus]
+        color:
+          type: ["string", "null"]
+        course_id:
+          type: ["integer", "null"]
+        task_id:
+          type: ["integer", "null"]
+        is_recurring:
+          type: boolean
+
+    CalendarEventInput:
+      type: object
+      required: [title, start_time, end_time, event_type]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        event_type:
+          type: string
+          enum: [class, study, task, personal, focus]
+        color:
+          type: string
+        course_id:
+          type: ["integer", "null"]
+
+    # ── Analytics ─────────────────────────────────────────────────────────
+    AnalyticsSummary:
+      type: object
+      required: [total_tasks, completed_tasks, pending_sessions, focus_hours_today, focus_hours_week, streak_days, upcoming_deadlines]
+      properties:
+        total_tasks:
+          type: integer
+        completed_tasks:
+          type: integer
+        pending_sessions:
+          type: integer
+        focus_hours_today:
+          type: number
+        focus_hours_week:
+          type: number
+        streak_days:
+          type: integer
+        upcoming_deadlines:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeadlineItem"
+        today_sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudySession"
+
+    DeadlineItem:
+      type: object
+      required: [task_id, title, due_date, days_until_due, priority]
+      properties:
+        task_id:
+          type: integer
+        title:
+          type: string
+        due_date:
+          type: string
+          format: date
+        days_until_due:
+          type: integer
+        priority:
+          type: string
+        course_title:
+          type: ["string", "null"]
+        course_color:
+          type: ["string", "null"]
+
+    WeeklyDay:
+      type: object
+      required: [date, day_name, study_hours, focus_hours, sessions_completed]
+      properties:
+        date:
+          type: string
+          format: date
+        day_name:
+          type: string
+        study_hours:
+          type: number
+        focus_hours:
+          type: number
+        sessions_completed:
+          type: integer
+
+    # ── Settings ──────────────────────────────────────────────────────────
+    Settings:
+      type: object
+      required: [user_id, theme, notifications_enabled, pomodoro_duration, break_duration]
+      properties:
+        user_id:
+          type: integer
+        theme:
+          type: string
+          enum: [light, dark, system]
+        notifications_enabled:
+          type: boolean
+        pomodoro_duration:
+          type: integer
+          default: 25
+        break_duration:
+          type: integer
+          default: 5
+        parent_email:
+          type: ["string", "null"]
+        distraction_blocker_enabled:
+          type: boolean
+        blocked_sites:
+          type: array
+          items:
+            type: string
+
+    SettingsUpdate:
+      type: object
+      properties:
+        theme:
+          type: string
+          enum: [light, dark, system]
+        notifications_enabled:
+          type: boolean
+        pomodoro_duration:
+          type: integer
+        break_duration:
+          type: integer
+        parent_email:
+          type: ["string", "null"]
+        distraction_blocker_enabled:
+          type: boolean
+        blocked_sites:
+          type: array
+          items:
+            type: string
